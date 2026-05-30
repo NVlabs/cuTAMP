@@ -82,13 +82,9 @@ pip install -e .
 
 ### 4. Install cuRobo
 
-> ⚠️ **Pin cuRobo to `v0.7.8`.** cuRobo `v0.8.0` introduced many breaking changes that
-> are incompatible with cuTAMP, so do **not** use `v0.8.0` or `main`. Also do **not** use
-> `v0.7.7` or earlier: those releases have a bug in the self-collision cost's
-> `return_loss` backward pass that crashes cuTAMP's optimizer (it broadcasts the gradient
-> incorrectly for cuTAMP's `[batch, timestep, n_spheres, 4]` sphere tensors). This was
-> fixed upstream in `v0.7.8`, which is the last release before the `v0.8.0` breakage —
-> hence the pin.
+> ⚠️ **Pin cuRobo to `v0.7.8`.** cuRobo `v0.8.0` is effectively a new major version
+> with API changes that are incompatible with cuTAMP, so we pin to the last compatible
+> release.
 
 Before cloning cuRobo, make sure `git-lfs` is installed (used for pulling large assets).
 
@@ -112,18 +108,6 @@ pip install pytest
 python -m pytest .
 cd ..
 ```
-
-> ⚠️ **Pin `warp-lang` to `< 1.13`.** cuRobo `v0.7.x` calls
-> `wp.torch.device_from_torch`. `warp-lang 1.13` removed the public `warp.torch`
-> namespace (1.11 and 1.12 still ship it but emit a deprecation warning), so cuRobo
-> raises `AttributeError: module 'warp' has no attribute 'torch'` at runtime. cuTAMP's
-> `pyproject.toml` already declares `warp-lang<1.13`, so a regular `pip install -e .` of
-> cuTAMP will resolve to a compatible version (currently `1.12.x`). You only need the
-> command below if you somehow ended up on `1.13+`:
->
-> ```bash
-> pip install "warp-lang<1.13"
-> ```
 
 For full cuRobo installation instructions, see: https://curobo.org/get_started/1_install_instructions.html
 
@@ -293,34 +277,6 @@ You can try installing `GLIBCXX` via conda:
 ```bash
 conda install -c conda-forge libstdcxx-ng -y
 ```
-
-### cuRobo errors / crashes (`module 'warp' has no attribute 'torch'`, self-collision backward)
-
-cuTAMP pins cuRobo to `v0.7.8` for a reason — see [Install cuRobo](#4-install-curobo).
-If you are seeing either of the following, you are likely on the wrong cuRobo version
-and/or a too-new `warp-lang`:
-
-```text
-AttributeError: module 'warp' has no attribute 'torch'
-```
-
-**Fix**: pin `warp-lang` to `< 1.13`:
-
-```bash
-pip install "warp-lang<1.13"
-```
-
-(cuTAMP's `pyproject.toml` already declares this upper bound, so this only comes up if
-cuRobo's unbounded `warp-lang>=0.9.0` resolved past it before cuTAMP was installed, or
-if something else forced `warp-lang 1.13+`.)
-
-```text
-RuntimeError: The size of tensor a (4) must match the size of tensor b (...) at non-singleton dimension 3
-```
-
-This comes from cuRobo's `SelfCollisionDistance` backward (`return_loss=True` path) and
-is present in `v0.7.7` and earlier. It was fixed upstream in `v0.7.8`, so installing the
-pinned `v0.7.8` tag resolves it.
 
 ### cuTAMP can't find any satisfying particles for my new domain
 
