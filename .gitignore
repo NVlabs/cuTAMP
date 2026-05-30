@@ -1,0 +1,9 @@
+# Project-local conda env and pip working dirs (created during install)
+/env/
+/.pip-tmp/
+/.pip-cache/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/

@@ -28,6 +28,12 @@ dependencies = [
     "roma",
     "tqdm",
     "trimesh",
+    # cuRobo v0.7.x calls `wp.torch.device_from_torch`. warp-lang 1.13 removed the
+    # `warp.torch` public namespace (1.11 and 1.12 still ship it but emit a
+    # DeprecationWarning). cuRobo itself only declares `warp-lang>=0.9.0`, so without
+    # this upper bound pip resolves to 1.13+ and cuRobo fails at runtime with
+    # `AttributeError: module 'warp' has no attribute 'torch'`.
+    "warp-lang<1.13",
     "yourdfpy",
 ]
 
